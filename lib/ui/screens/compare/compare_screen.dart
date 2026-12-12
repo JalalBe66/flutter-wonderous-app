@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:wonders/common_libs.dart';
 import 'package:wonders/logic/data/wonder_data.dart';
 import 'package:wonders/styles/wonders_color_extensions.dart';
@@ -494,6 +496,22 @@ class _CompareWonderPickerModal extends StatefulWidget {
 
 class _CompareWonderPickerModalState extends State<_CompareWonderPickerModal> {
   late WonderType _selectedType = widget.initialSelectedType;
+  bool _showSameWonderToast = false;
+  Timer? _toastTimer;
+
+  @override
+  void dispose() {
+    _toastTimer?.cancel();
+    super.dispose();
+  }
+
+  void _triggerSameWonderNotification() {
+    _toastTimer?.cancel();
+    setState(() => _showSameWonderToast = true);
+    _toastTimer = Timer(const Duration(seconds: 2, milliseconds: 500), () {
+      if (mounted) setState(() => _showSameWonderToast = false);
+    });
+  }
 
   // Ordered manually to match Image 2 & Image 3
   static const List<_ManualWonderCardInfo> _cards = [
@@ -568,24 +586,25 @@ class _CompareWonderPickerModalState extends State<_CompareWonderPickerModal> {
   @override
   Widget build(BuildContext context) {
     final sideLabel = widget.isRightSide ? 'RIGHT SIDE' : 'LEFT SIDE';
-    final otherSideBadge = widget.isRightSide ? 'LEFT' : 'RIGHT';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: $styles.colors.offWhite,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        $styles.insets.md,
-        $styles.insets.sm,
-        $styles.insets.md,
-        $styles.insets.md + MediaQuery.of(context).padding.bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: $styles.colors.offWhite,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            $styles.insets.md,
+            $styles.insets.sm,
+            $styles.insets.md,
+            $styles.insets.md + MediaQuery.of(context).padding.bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
             // Drag handle
             Center(
               child: Container(
@@ -663,9 +682,9 @@ class _CompareWonderPickerModalState extends State<_CompareWonderPickerModal> {
                 return _WonderPickerCard(
                   info: card,
                   isSelected: isSelected,
-                  isDisabled: isOtherSide,
-                  disabledBadgeText: otherSideBadge,
-                  onTap: isOtherSide ? null : () => setState(() => _selectedType = card.type),
+                  onTap: isOtherSide
+                      ? _triggerSameWonderNotification
+                      : () => setState(() => _selectedType = card.type),
                 );
               },
             ),
@@ -690,9 +709,53 @@ class _CompareWonderPickerModalState extends State<_CompareWonderPickerModal> {
                 ),
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+        Positioned(
+          left: $styles.insets.md,
+          right: $styles.insets.md,
+          bottom: $styles.insets.md + MediaQuery.of(context).padding.bottom,
+          child: IgnorePointer(
+            ignoring: !_showSameWonderToast,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 220),
+              opacity: _showSameWonderToast ? 1.0 : 0.0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: $styles.colors.greyStrong,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, color: $styles.colors.offWhite, size: 18),
+                    const Gap(10),
+                    Expanded(
+                      child: Text(
+                        'Vous ne pouvez pas choisir la même chose',
+                        style: $styles.text.contentFont.copyWith(
+                          color: $styles.colors.offWhite,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -719,15 +782,11 @@ class _WonderPickerCard extends StatelessWidget {
   const _WonderPickerCard({
     required this.info,
     required this.isSelected,
-    required this.isDisabled,
-    required this.disabledBadgeText,
     required this.onTap,
   });
 
   final _ManualWonderCardInfo info;
   final bool isSelected;
-  final bool isDisabled;
-  final String disabledBadgeText;
   final VoidCallback? onTap;
 
   @override
@@ -743,85 +802,62 @@ class _WonderPickerCard extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(isSelected ? 11 : 12),
-          child: Opacity(
-            opacity: isDisabled ? 0.52 : 1.0,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Background color + decorative arc matching Image 3
-                ColoredBox(color: info.bgColor),
-                CustomPaint(
-                  painter: _CardArcPainter(arcColor: info.arcColor),
-                ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Background color + decorative arc matching Image 3
+              ColoredBox(color: info.bgColor),
+              CustomPaint(
+                painter: _CardArcPainter(arcColor: info.arcColor),
+              ),
 
-                // Title & Description in a Column widget
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        info.title,
-                        style: $styles.text.wonderTitleFont.copyWith(
-                          color: Colors.white,
-                          fontSize: 15,
-                          height: 1.1,
-                        ),
-                      ),
-                      const Gap(4),
-                      Text(
-                        info.desc,
-                        style: $styles.text.monoTitleFont.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 8.5,
-                          letterSpacing: 0.8,
-                          height: 1.2,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Top-right badge: Checkmark if selected, or LEFT/RIGHT if disabled
-                if (isSelected)
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: $styles.colors.offWhite,
-                      ),
-                      child: Icon(Icons.check, size: 14, color: $styles.colors.black),
-                    ),
-                  )
-                else if (isDisabled)
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        disabledBadgeText,
-                        style: $styles.text.monoTitleFont.copyWith(
-                          color: Colors.white,
-                          fontSize: 9,
-                          letterSpacing: 1.0,
-                        ),
+              // Title & Description in a Column widget
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      info.title,
+                      style: $styles.text.wonderTitleFont.copyWith(
+                        color: Colors.white,
+                        fontSize: 15,
+                        height: 1.1,
                       ),
                     ),
+                    const Gap(4),
+                    Text(
+                      info.desc,
+                      style: $styles.text.monoTitleFont.copyWith(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 8.5,
+                        letterSpacing: 0.8,
+                        height: 1.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+
+              // Top-right badge: Checkmark if selected
+              if (isSelected)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: $styles.colors.offWhite,
+                    ),
+                    child: Icon(Icons.check, size: 14, color: $styles.colors.black),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
