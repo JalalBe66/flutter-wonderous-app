@@ -74,6 +74,7 @@
 	"fullscreenImageViewerSemanticFull": "full screen image, no description available",
 	"homeMenuButtonExplore": "Explore the timeline",
 	"homeMenuButtonView": "View your collection",
+	"homeMenuButtonCompare": "Compare wonders",
 	"homeMenuButtonAbout": "About this app",
 	"homeMenuAboutWonderous": "Wonderous is a visual showcase of eight wonders of the world. ",
 	"homeMenuAboutBuilt": "Built with {flutterUrl} by the team at {gskinnerUrl}.",

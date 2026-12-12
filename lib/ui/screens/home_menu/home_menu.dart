@@ -45,6 +45,8 @@ class _HomeMenuState extends State<HomeMenu> {
 
   void _handleTimelinePressed(BuildContext context) => context.go(ScreenPaths.timeline(widget.data.type));
 
+  void _handleComparePressed(BuildContext context) => context.go(ScreenPaths.compare);
+
   @override
   Widget build(BuildContext context) {
     final double gridWidth = _btnSize(context) * 3 * 1.2;
@@ -147,6 +149,11 @@ class _HomeMenuState extends State<HomeMenu> {
                       label: $strings.homeMenuButtonView,
                       icon: AppIcons.collection,
                       onPressed: () => _handleCollectionPressed(context),
+                    ),
+                    _MenuTextBtn(
+                      label: $strings.homeMenuButtonCompare,
+                      icon: AppIcons.search,
+                      onPressed: () => _handleComparePressed(context),
                     ),
                     _MenuTextBtn(
                       label: $strings.homeMenuButtonAbout,

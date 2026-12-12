@@ -222,6 +222,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeMenuButtonView => '观看您的收藏';
 
   @override
+  String get homeMenuButtonCompare => '比较奇观';
+
+  @override
   String get homeMenuButtonAbout => '关于这个应用程序';
 
   @override
