@@ -1,12 +1,9 @@
 import 'package:wonders/common_libs.dart';
-<<<<<<< HEAD
-=======
 import 'package:wonders/logic/data/wonder_data.dart';
 import 'package:wonders/styles/wonders_color_extensions.dart';
 import 'package:wonders/ui/screens/compare_statistics/statistics_screen.dart';
 import 'package:wonders/ui/wonder_illustrations/common/wonder_illustration.dart';
 import 'package:wonders/ui/wonder_illustrations/common/wonder_illustration_config.dart';
->>>>>>> openb
 
 class CompareScreen extends StatefulWidget {
   const CompareScreen({super.key});
@@ -16,13 +13,6 @@ class CompareScreen extends StatefulWidget {
 }
 
 class _CompareScreenState extends State<CompareScreen> {
-<<<<<<< HEAD
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
-  }
-}
-=======
   WonderType _leftType = WonderType.colosseum;
   WonderType _rightType = WonderType.petra;
 
@@ -864,4 +854,3 @@ class _CardArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CardArcPainter oldDelegate) => oldDelegate.arcColor != arcColor;
 }
->>>>>>> openb
