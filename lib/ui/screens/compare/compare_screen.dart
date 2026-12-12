@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:wonders/common_libs.dart';
 import 'package:wonders/logic/data/wonder_data.dart';
 import 'package:wonders/styles/wonders_color_extensions.dart';
+import 'package:wonders/ui/screens/compare_inf/conpare_inf.dart';
 import 'package:wonders/ui/screens/compare_statistics/statistics_screen.dart';
 import 'package:wonders/ui/wonder_illustrations/common/wonder_illustration.dart';
 import 'package:wonders/ui/wonder_illustrations/common/wonder_illustration_config.dart';
@@ -152,6 +153,17 @@ class _CompareScreenState extends State<CompareScreen> {
                 leftWonder: leftWonder,
                 rightWonder: rightWonder,
               ),
+            ),
+
+            // Did You Know informational card
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                $styles.insets.md,
+                $styles.insets.sm,
+                $styles.insets.md,
+                $styles.insets.lg,
+              ),
+              child: const Center(child: DidYouKnowSection()),
             ),
           ],
         ),
