@@ -223,6 +223,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeMenuButtonView => 'View your collection';
 
   @override
+  String get homeMenuButtonCompare => 'Compare wonders';
+
+  @override
   String get homeMenuButtonAbout => 'About this app';
 
   @override
